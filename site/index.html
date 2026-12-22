@@ -33,7 +33,7 @@
     <img id="tracks" src="data/tracks.webp" alt="">
     <svg id="usline" viewBox="0 0 975 610" aria-hidden="true"></svg>
     <canvas id="dots"></canvas>
-    <div id="found" class="found" hidden><b>110 m from the microphone</b><span>Oyster Bay, New York</span></div>
+    <div id="found" class="found" hidden><b>110&nbsp;m from the microphone</b><span>Oyster Bay, New York</span></div>
   </div>
   <ol id="steps" class="steps"></ol>
 </section>
@@ -50,13 +50,13 @@
       <div id="ticks" class="ticks" aria-hidden="true"></div>
     </div>
   </div>
-  <p class="small">60 to 210 Hz, with steady tones taken out. The third plane was kept out of the search and used only to check its answer. Recording by colsto.</p>
+  <p class="small">60 to 210&nbsp;Hz, with steady tones taken out. The third plane was kept out of the search and used only to check its answer. Recording by colsto. <span class="swipe">Swipe the picture sideways to see the whole hour.</span></p>
 </section>
 
 <section id="try" class="band" aria-labelledby="h2b">
   <div class="cols">
     <h2 id="h2b">Move the microphone until both curves fit</h2>
-    <p>The dots are the pitch measured in the recording. The line is what a microphone under the pin would have heard from the real flight. Every spot changes both lines. Drag the pin, tap the map, or use the arrow keys.</p>
+    <p>The dots are the pitch measured in the recording. The line is what a microphone under the pin would have heard from the real flight. Every spot changes both lines. Drag the pin or tap the map. <span class="keys">The arrow keys work too.</span></p>
   </div>
   <div class="lab">
     <div>
@@ -74,9 +74,10 @@
     </div>
     <div class="ears">
       <p id="verdict" class="verdict" aria-live="polite"></p>
-      <figure><figcaption><b>Plane 1</b> <span>Pilatus PC-12</span><output id="miss0"></output><button type="button" id="hear0">Hear it here</button></figcaption><svg id="c0" role="img" aria-label="Measured and expected pitch of plane 1"></svg></figure>
-      <figure><figcaption><b>Plane 2</b> <span>King Air 350</span><output id="miss1"></output><button type="button" id="hear1">Hear it here</button></figcaption><svg id="c1" role="img" aria-label="Measured and expected pitch of plane 2"></svg></figure>
-      <p class="small">"Hear it here" plays the line as a made-up tone, 25 times faster and one octave up. The flights, the measured pitch and the coast are real; the start time is taken as known.</p>
+      <figure><figcaption><b>Plane 1</b> <span>Pilatus PC-12</span><output id="miss0"></output><button type="button" id="hear0">Hear it</button></figcaption><svg id="c0" role="img" aria-label="Measured and expected pitch of plane 1"></svg></figure>
+      <figure><figcaption><b>Plane 2</b> <span>King Air 350</span><output id="miss1"></output><button type="button" id="hear1">Hear it</button></figcaption><svg id="c1" role="img" aria-label="Measured and expected pitch of plane 2"></svg></figure>
+      <p id="mute" class="small" role="status" hidden>No sound? Turn off silent mode.</p>
+      <p class="small">"Hear it" plays the line as a made-up tone, 25 times faster and one octave up. The flights, the measured pitch and the coast are real; the start time is taken as known.</p>
     </div>
   </div>
 </section>
@@ -90,7 +91,7 @@
     <article class="wide">
       <h3>Start time given</h3>
       <p class="big">5 of 20</p>
-      <p>It located 5 of 20 recordings, and all five places were right, within 400 m.</p>
+      <p>It located 5 of 20 recordings, and all five places were right, within 400&nbsp;m.</p>
       <div id="given" class="runs"></div>
     </article>
     <article class="wide">
@@ -101,14 +102,14 @@
       <p class="small">All of these recordings are 40 minutes long, from volunteers of the Eclipse Soundscapes project.</p>
     </article>
     <article>
-      <h3>Example: Oyster Bay, fly-overs traced by hand</h3>
-      <p class="big">110 m</p>
-      <p>Ambiguous, from the sound and the date alone: two spots fit equally well. One is 110 m from the microphone, with the start of the recording right to half a second. The other is 134 km away, and nothing in the sound tells them apart.</p>
+      <h3>Example: Oyster Bay, traced by hand</h3>
+      <p class="big">110&nbsp;m</p>
+      <p>Ambiguous, from the sound and the date alone: two spots fit equally well. One is 110&nbsp;m from the microphone, with the start of the recording right to half a second. The other is 134&nbsp;km away, and nothing in the sound tells them apart.</p>
     </article>
     <article>
       <h3>Example: Oyster Bay, fully automatic</h3>
-      <p class="big">130 m</p>
-      <p>Located, 130 m from the microphone, when it knows the start time to 15 seconds. Luck would match that well about 1 time in 145. The rule that decides this was made after seeing the answer. With only the date it says ambiguous, and its best guess is wrong, 53 km away.</p>
+      <p class="big">130&nbsp;m</p>
+      <p>Located, 130&nbsp;m from the microphone, when it knows the start time to 15 seconds. Luck would match that well about 1 time in 145. The rule that decides this was made after seeing the answer. With only the date it says ambiguous, and its best guess is wrong, 53&nbsp;km away.</p>
     </article>
   </div>
 </section>
@@ -125,7 +126,7 @@
     </ul>
     <div class="care">
       <h3>If you post recordings</h3>
-      <p>Low hums in the background can place a recording, even an hour of what sounds like nothing. This program only listens between 18 and 600 Hz, so cutting everything below 600 Hz removes what it uses. Leaving out the date makes any search like this one far harder.</p>
+      <p>Low hums in the background can place a recording, even an hour of what sounds like nothing. This program only listens between 18 and 600&nbsp;Hz, so cutting everything below 600&nbsp;Hz removes what it uses. Leaving out the date makes any search like this one far harder.</p>
       <p>We built this for research, for teaching and for checking your own recordings. Please don't use it to find or follow someone without their consent.</p>
     </div>
   </div>
@@ -134,7 +135,7 @@
 <section id="code" class="blue band" aria-labelledby="h2e">
   <div class="cols">
     <h2 id="h2e">Run it on your own recording</h2>
-    <p>One command, a sound file and its date in UTC. The first run for a date downloads that day's flights, about 2 to 4 GB. After that a run is planned to take 25 minutes at most.</p>
+    <p>One command, a sound file and its date in UTC. The first run for a date downloads that day's flights, about 2 to 4&nbsp;GB. After that a run is planned to take 25 minutes at most.</p>
   </div>
   <div class="get">
     <div>
@@ -142,11 +143,11 @@
 cd doppler-geolocation
 ./locate recording.flac 2026-09-08</code></pre><button type="button" data-copy="cmd1">Copy</button></div>
       <p>If you know when it started, add the time and how many seconds it may be off:</p>
-      <div class="cmd"><pre id="cmd2"><code>./locate recording.flac 2026-09-08 --start 2026-09-08T20:17:30 --tol 15</code></pre><button type="button" data-copy="cmd2">Copy</button></div>
+      <div class="cmd"><pre id="cmd2"><code>./locate recording.flac 2026-09-08 <span>--start 2026-09-08T20:17:30</span> <span>--tol 15</span></code></pre><button type="button" data-copy="cmd2">Copy</button></div>
     </div>
     <div>
       <p class="links"><a class="go" href="https://github.com/oaydas/doppler-geolocation/archive/refs/heads/main.zip">Download the code</a><a href="https://github.com/oaydas/doppler-geolocation">See it on GitHub</a></p>
-      <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://aria2.github.io/">aria2</a>; uv installs everything else. Plan for 8 GB of free memory and 12 GB of disk. Free to use under the MIT licence.</p>
+      <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://aria2.github.io/">aria2</a>; uv installs everything else. Plan for 8&nbsp;GB of free memory and 12&nbsp;GB of disk. Free to use under the MIT licence.</p>
     </div>
   </div>
 </section>
