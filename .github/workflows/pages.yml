@@ -18,17 +18,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  upload:
     if: github.repository == 'oaydas/doppler-geolocation'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+  deploy:                     # its own job: in the same one it started before GitHub could find the upload
+    needs: upload
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

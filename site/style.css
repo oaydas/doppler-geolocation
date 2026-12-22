@@ -139,7 +139,7 @@ footer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap
   .steps { grid-template-columns: minmax(0, 1fr); gap: 0 }
   .steps button { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 12px; align-items: baseline; border-top: 1px solid #ffffff3d }
   .steps button b { font-size: 22px; text-align: right; margin: 0 }
-  nav { gap: 12px } nav a { font-size: 14px } nav .get-code { padding: 0 12px }
+  nav { gap: 11px } nav a { font-size: 14px } nav .get-code { padding: 0 11px }
   .boxes i { height: 30px }
   .cmd { flex-direction: column; align-items: stretch }
 }
