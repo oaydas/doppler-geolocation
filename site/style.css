@@ -23,7 +23,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 B612,
 .deep { background: var(--deep); color: #fff }
 .tint { background: var(--tint) }
 h1, h2, h3, .big, .mark, .steps b { font-family: Jost, "Century Gothic", Futura, sans-serif; font-weight: 600; line-height: 1.08; margin: 0; text-wrap: balance }
-h1 { font-size: clamp(33px, 3.9vw, 50px) }
+h1 { font-size: clamp(29px, 3vw, 42px) }
 h2 { font-size: clamp(28px, 3.2vw, 40px) }
 h3 { font-size: 21px; line-height: 1.2 }
 p { margin: 0 0 1em; max-width: 66ch }
@@ -38,30 +38,31 @@ a:hover { text-decoration-thickness: 2px }
 button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 18px; border-radius: 22px; border: 1.5px solid currentColor; background: none; color: inherit; cursor: pointer }
 button:hover { background: color-mix(in srgb, currentColor 12%, transparent) }
 
-header.band { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; justify-content: space-between; padding-block: 14px 0 }
+header.band { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: center; justify-content: space-between; padding-block: 8px }
 .mark { font-size: 20px; text-decoration: none; line-height: 44px }
-nav { display: flex; gap: 22px }
+nav { display: flex; gap: 22px; align-items: center }
 nav a { flex: none; text-decoration: none; line-height: 44px; font-size: 15px }
 nav a:hover { text-decoration: underline }
+nav .get-code { line-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--blue); color: #fff }
 
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 20px 40px; align-items: center; padding-block: 22px 40px }
-.hero .say > p { margin: 16px 0 18px }
-.steps { list-style: none; margin: 0 0 16px; padding: 0 }
-.steps button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 6.1em minmax(0, 1fr); gap: 12px; align-items: baseline; width: 100%; padding: 8px 10px; border-top: 1px solid #ffffff3d; font-size: 15px; line-height: 1.4 }
-.steps button b { font-size: 25px; text-align: right; font-variant-numeric: tabular-nums }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 40px; padding-block: 22px 26px }
+.say { display: flex; flex-direction: column; align-items: start }
+.say p { margin: 14px 0 18px }
+.say #uscap { margin: auto 0 0; padding-top: 16px; color: #dbe8fa }
+.steps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+.steps button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: start; width: 100%; height: 100%; padding: 8px 12px 10px; border-top: 2px solid #ffffff66; font-size: 14px; line-height: 1.4 }
+.steps button b { font-size: 25px; margin-bottom: 3px; font-variant-numeric: tabular-nums }
 .steps button:hover { background: #ffffff14 }
 .steps button:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px }
-.steps button[aria-current] { background: #fff; color: #10264a }
+.steps button[aria-current] { background: #fff; border-color: #fff; color: #10264a }
 .play { border-color: #ffffff99 }
-.us { margin: 0 }
-.map { position: relative; aspect-ratio: 975 / 610 }
+.map { position: relative; aspect-ratio: 975 / 610; justify-self: end; width: min(100%, max(540px, (100svh - 235px) * 1.598)) }   /* the steps stay in the first screen */
 .map > * { position: absolute; inset: 0; width: 100%; height: 100% }
 .map svg path { fill: none; stroke: #fff; vector-effect: non-scaling-stroke }
 #tracks { transition: opacity .7s }
 .map .found { inset: auto; width: max-content; height: auto; transform: translate(-100%, 14px); background: #fff; color: #10264a; padding: 8px 14px; border-radius: 6px; font-size: 14px; line-height: 1.4; display: grid }
 .map .found[hidden] { display: none }
 .found b { font-size: 16px }
-.us figcaption { margin-top: 10px; color: #dbe8fa }
 
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 48px; margin-bottom: 26px }
 .cols p { margin: 0 }
@@ -98,15 +99,20 @@ svg text { font: 13px B612, Verdana, sans-serif; fill: var(--soft) }
 .res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 48px }
 .res .wide { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 30px }
 .res p { margin: 0 }
+.res .small { margin-top: 16px }
 .res .big { font-size: clamp(52px, 7vw, 88px); margin: 8px 0 10px }
-.blind { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 16px 0 14px }
-.blind i { height: 46px; border-radius: 4px; border: 2px solid var(--plot) }
-.blind .on { background: var(--plot) }
-.blind .off { border-color: var(--mag); background:
+.runs { margin-top: 18px }
+.boxes { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px }
+.boxes i { height: 40px }
+.runs i { border-radius: 4px; border: 2px solid var(--plot) }
+.runs .on { background: var(--plot) }
+.runs .off { border-color: var(--mag); background:
   linear-gradient(to top right, transparent calc(50% - 1.5px), var(--mag) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
   linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--mag) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) }
-.blind .half { background: repeating-linear-gradient(135deg, var(--plot) 0 3px, transparent 3px 9px) }
-.blind span { font-size: 15px; line-height: 1.35 }
+.runs .half { background: repeating-linear-gradient(135deg, var(--plot) 0 3px, transparent 3px 9px) }
+.runs .key { display: flex; flex-wrap: wrap; gap: 4px 24px; max-width: none; margin: 8px 0 0; font-size: 15px }
+.key span { display: flex; gap: 8px; align-items: center }
+.key i { flex: none; width: 18px; height: 18px }
 
 .two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 56px; margin-top: 24px }
 ul { margin: 0; padding: 0; list-style: none }
@@ -125,16 +131,16 @@ footer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap
 
 @media (max-width: 960px) {
   .hero, .lab, .two, .get { grid-template-columns: minmax(0, 1fr) }
-  .hero { padding-top: 10px }
+  .say { display: contents }
+  .map { order: 1; width: 100% } .steps { order: 2 } .play { order: 3; justify-self: start } .say p { order: 4; margin: 0 } .say #uscap { order: 5; padding: 0 }
 }
 @media (max-width: 700px) {
   .cols, .res, footer ul { grid-template-columns: minmax(0, 1fr) }
-  .hero .say { display: contents }
-  .hero .us { order: 1 } .hero .steps { order: 2; margin: 0 } .hero .play { order: 3; justify-self: start }
-  .hero .say > p { margin: 0 }
-  .steps button { grid-template-columns: 5.3em minmax(0, 1fr) }
-  .steps button b { font-size: 22px }
-  .blind span { font-size: 13px }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .steps button { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 12px; align-items: baseline; border-top: 1px solid #ffffff3d }
+  .steps button b { font-size: 22px; text-align: right; margin: 0 }
+  nav { gap: 12px } nav a { font-size: 14px } nav .get-code { padding: 0 12px }
+  .boxes i { height: 30px }
   .cmd { flex-direction: column; align-items: stretch }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }

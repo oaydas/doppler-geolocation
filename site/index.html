@@ -14,10 +14,10 @@
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 
-<header class="blue band">
+<header class="band">
   <a class="mark" href="#main">Aircraft Doppler geolocation</a>
   <nav class="scroll" aria-label="Sections">
-    <a href="#hour">The sound</a><a href="#try">Try it</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#code">Get the code</a>
+    <a href="#hour">The sound</a><a href="#try">Try it</a><a href="#results">Results</a><a href="#limits">Limits</a><a class="get-code" href="#code">Get the code</a>
   </nav>
 </header>
 
@@ -25,19 +25,17 @@
 <section class="blue band hero" aria-labelledby="h1">
   <div class="say">
     <h1 id="h1">Two passing planes can give away where a recording was made</h1>
-    <p>Planes broadcast where they are. A recording holds how they passed: when each one was closest, and how fast its pitch fell. Search every flight of the day for two that fit, and only a few places are left.</p>
-    <ol id="steps" class="steps"></ol>
+    <p>Planes broadcast where they are, and a recording holds how they passed. Match the two, and only a few places are left.</p>
     <button id="play" class="play" type="button">Play the search</button>
+    <p id="uscap" class="small">Real flights of 8 September 2026, from adsb.lol. The program was tuned on this recording and both fly-overs were traced by hand, so this is an example, not a test.</p>
   </div>
-  <figure class="us">
-    <div id="us" class="map" role="img" aria-label="Map of the US showing what is left at each step of the search">
-      <img id="tracks" src="data/tracks.webp" alt="">
-      <svg id="usline" viewBox="0 0 975 610" aria-hidden="true"></svg>
-      <canvas id="dots"></canvas>
-      <div id="found" class="found" hidden><b>110 m from the microphone</b><span>Oyster Bay, New York</span></div>
-    </div>
-    <figcaption id="uscap">Real flights of 8 September 2026, from adsb.lol. This is the recording the program was tuned on, with both fly-overs traced by hand: a worked example, not a blind test.</figcaption>
-  </figure>
+  <div id="us" class="map" role="img" aria-label="Map of the US showing what is left at each step of the search">
+    <img id="tracks" src="data/tracks.webp" alt="">
+    <svg id="usline" viewBox="0 0 975 610" aria-hidden="true"></svg>
+    <canvas id="dots"></canvas>
+    <div id="found" class="found" hidden><b>110 m from the microphone</b><span>Oyster Bay, New York</span></div>
+  </div>
+  <ol id="steps" class="steps"></ol>
 </section>
 
 <section id="hour" class="deep band" aria-labelledby="h2a">
@@ -90,11 +88,17 @@
   </div>
   <div class="res">
     <article class="wide">
-      <h3>Ten recordings it had never seen</h3>
+      <h3>Start time given</h3>
+      <p class="big">5 of 20</p>
+      <p>It located 5 of 20 recordings, and all five places were right, within 400 m.</p>
+      <div id="given" class="runs"></div>
+    </article>
+    <article class="wide">
+      <h3>Date only</h3>
       <p class="big">1 of 10</p>
-      <p>In a blind test it found the right place once, about 400 m off. The other "located" answer was wrong by about 70 km, and none of the places it offered as "ambiguous" was right.</p>
-      <div id="blind" class="blind"></div>
-      <p>40 minutes each, from volunteers of the Eclipse Soundscapes project. The program got the sound and the date. The answers were kept out of the work on it until every run was saved.</p>
+      <p>In a blind test on ten of the recordings, it found the right place once, about 400 m off. The other "located" answer was wrong by about 70 km, and none of the places it offered as "ambiguous" was right.</p>
+      <div id="blind" class="runs"></div>
+      <p class="small">All of these recordings are 40 minutes long, from volunteers of the Eclipse Soundscapes project.</p>
     </article>
     <article>
       <h3>Example: Oyster Bay, fly-overs traced by hand</h3>
@@ -154,7 +158,7 @@ cd doppler-geolocation
     <li><b>Idea and Oyster Bay recording:</b> colsto, <a href="https://www.youtube.com/watch?v=UytYrhYLOKI">I discovered a sound that leaks your exact location</a></li>
     <li><b>Sound analysis:</b> built on audio-flyover-geolocation by AlanBacker, MIT licence</li>
     <li><b>Flights:</b> <a href="https://www.adsb.lol/docs/open-data/historical/">adsb.lol</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></li>
-    <li><b>Blind-test recordings:</b> <a href="https://eclipsesoundscapes.org/">Eclipse Soundscapes</a>, CC BY 4.0</li>
+    <li><b>Test recordings:</b> <a href="https://eclipsesoundscapes.org/">Eclipse Soundscapes</a>, CC BY 4.0</li>
     <li><b>Coastline:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL, through geo-maps</li>
     <li><b>State outlines:</b> US Census Bureau, through us-atlas</li>
   </ul>

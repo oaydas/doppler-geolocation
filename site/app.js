@@ -39,9 +39,13 @@ $('ticks').innerHTML = [0, 10, 20, 30, 40, 50, 60].map(m => `<span style="left:$
 
 { const box = $('ticks').closest('.scroll'); box.scrollLeft = box.scrollWidth * .6 - box.clientWidth / 2; }     // plane 1, on a phone
 
-// ---- ten blind runs
-$('blind').innerHTML = [...Array(10)].map((_, i) => `<i class="${['on', 'off'][i] ?? (i < 6 ? 'half' : '')}"></i>`).join('') +
-  [[2, '2 located: 1 right, 1 wrong'], [4, '4 ambiguous, none right'], [4, '4 not located']].map(([n, t]) => `<span style="grid-column:span ${n}">${t}</span>`).join('');
+// ---- test runs, one box for each recording
+const runs = (id, groups) => {
+  $(id).innerHTML = `<div class="boxes" aria-hidden="true">${groups.map(([n, kind]) => `<i class="${kind}"></i>`.repeat(n)).join('')}</div><p class="key">${
+    groups.map(([n, kind, text]) => `<span><i class="${kind}" aria-hidden="true"></i>${n} ${text}</span>`).join('')}</p>`;
+};
+runs('given', [[5, 'on', 'located, all right'], [6, 'half', 'ambiguous'], [9, '', 'no answer']]);
+runs('blind', [[1, 'on', 'located, right'], [1, 'off', 'located, wrong'], [4, 'half', 'ambiguous, none right'], [4, '', 'no answer']]);
 
 // ---- copy buttons
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
@@ -55,12 +59,12 @@ const usMap = (us, day) => {
   $('usline').innerHTML = `<path d="${us.outline}" stroke-width="1.4" opacity=".9"/><path d="${us.states}" stroke-width=".7" opacity=".35"/>`;
   const kept = day.pairs.filter(p => p[2]), last = day.top.filter(t => t.final).sort((a, b) => a.km - b.km);
   const steps = [
-    [day.aircraft, 'aircraft were seen over the US that day'],
-    [day.pairs.length, 'pairs of flights could have made both curves, each pair at one spot'],
-    [kept.length, 'are left once we drop spots where a plane passed close while the recording is quiet'],
-    [day.top.length, 'match the sound best once both curves are worked out in full'],
-    [last.length, last.length > 1 ? 'also have a third plane passing at the right moment. One of them is right'
-      : 'also has a third plane passing at the right moment'],
+    [day.aircraft, 'aircraft seen over the US that day'],
+    [day.pairs.length, 'spots where two of them fit both curves'],
+    [kept.length, 'left without spots where a plane passed but none is heard'],
+    [day.top.length, 'best matches with both curves worked out in full'],
+    [last.length, last.length > 1 ? 'also have a third plane at the right moment. One is right'
+      : 'also has a third plane at the right moment'],
   ];
   $('steps').innerHTML = steps.map(([n, t], i) =>
     `<li><button type="button" id="step${i}"><b>${n.toLocaleString('en-US')}</b><span>${t}</span></button></li>`).join('');
