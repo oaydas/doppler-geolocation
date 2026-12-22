@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aircraft Doppler geolocation</title>
+<meta name="claude:search" content="Project website for an open-source program that works out where a recording was made from the pitch of passing propeller planes. Step through a US map from 46,314 aircraft to two spots, drag a microphone until two measured pitch curves fit, see the hour as a spectrogram, read the results and limits, and get the code. Deep chart blue and white with magenta marks; a landing page and demo.">
+<meta name="description" content="Work out where a recording was made from the planes heard in it, matched against public flight data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Jost:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="blue band">
+  <a class="mark" href="#main">Aircraft Doppler geolocation</a>
+  <nav class="scroll" aria-label="Sections">
+    <a href="#hour">The sound</a><a href="#try">Try it</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#code">Get the code</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="blue band hero" aria-labelledby="h1">
+  <div class="say">
+    <h1 id="h1">Two passing planes can give away where a recording was made</h1>
+    <p>Planes broadcast where they are. A recording holds how they passed: when each one was closest, and how fast its pitch fell. Search every flight of the day for two that fit, and only a few places are left.</p>
+    <ol id="steps" class="steps"></ol>
+    <button id="play" class="play" type="button">Play the search</button>
+  </div>
+  <figure class="us">
+    <div id="us" class="map" role="img" aria-label="Map of the US showing what is left at each step of the search">
+      <img id="tracks" src="data/tracks.webp" alt="">
+      <svg id="usline" viewBox="0 0 975 610" aria-hidden="true"></svg>
+      <canvas id="dots"></canvas>
+      <div id="found" class="found" hidden><b>110 m from the microphone</b><span>Oyster Bay, New York</span></div>
+    </div>
+    <figcaption id="uscap">Real flights of 8 September 2026, from adsb.lol. This is the recording the program was tuned on, with both fly-overs traced by hand: a worked example, not a blind test.</figcaption>
+  </figure>
+</section>
+
+<section id="hour" class="deep band" aria-labelledby="h2a">
+  <div class="cols">
+    <h2 id="h2a">The hour of sound, drawn as pitch against time</h2>
+    <p>Coming towards you a propeller sounds higher, going away it sounds lower. Each pass draws one falling curve. The middle of the fall is the moment the plane was closest. A steep fall means a close or fast plane.</p>
+  </div>
+  <div class="scroll" tabindex="0" role="group" aria-label="Spectrogram of the recording, scrolls sideways on small screens">
+    <div class="hour">
+      <img src="data/hour.webp" width="1999" height="307" alt="Spectrogram of the hour between 60 and 210 Hz. Two strong falling curves stand out, near 36 and 51 minutes, and a faint short one near 23 minutes.">
+      <div id="notes"></div>
+      <div id="ticks" class="ticks" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="small">60 to 210 Hz, with steady tones taken out. The third plane was kept out of the search and used only to check its answer. Recording by colsto.</p>
+</section>
+
+<section id="try" class="band" aria-labelledby="h2b">
+  <div class="cols">
+    <h2 id="h2b">Move the microphone until both curves fit</h2>
+    <p>The dots are the pitch measured in the recording. The line is what a microphone under the pin would have heard from the real flight. Every spot changes both lines. Drag the pin, tap the map, or use the arrow keys.</p>
+  </div>
+  <div class="lab">
+    <div>
+      <div id="land" class="land"><canvas id="map" tabindex="0" role="application" aria-label="Map around Long Island Sound with a microphone you can move. Arrow keys move it, with Shift for bigger steps."></canvas></div>
+      <div class="row">
+        <fieldset id="heat"><legend>Colour in the spots that fit</legend>
+          <label><input type="radio" name="heat" id="heat-none" value="none" checked><span>None</span></label>
+          <label><input type="radio" name="heat" id="heat-0" value="0"><span>Plane 1</span></label>
+          <label><input type="radio" name="heat" id="heat-1" value="1"><span>Plane 2</span></label>
+          <label><input type="radio" name="heat" id="heat-both" value="both"><span>Both</span></label>
+        </fieldset>
+        <button id="answer" type="button">Show the answer</button>
+      </div>
+      <p id="why" class="small" aria-live="polite"></p>
+    </div>
+    <div class="ears">
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <figure><figcaption><b>Plane 1</b> <span>Pilatus PC-12</span><output id="miss0"></output><button type="button" id="hear0">Hear it here</button></figcaption><svg id="c0" role="img" aria-label="Measured and expected pitch of plane 1"></svg></figure>
+      <figure><figcaption><b>Plane 2</b> <span>King Air 350</span><output id="miss1"></output><button type="button" id="hear1">Hear it here</button></figcaption><svg id="c1" role="img" aria-label="Measured and expected pitch of plane 2"></svg></figure>
+      <p class="small">"Hear it here" plays the line as a made-up tone, 25 times faster and one octave up. The flights, the measured pitch and the coast are real; the start time is taken as known.</p>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="tint band" aria-labelledby="h2c">
+  <div class="cols">
+    <h2 id="h2c">What it has found so far, and what it has not</h2>
+    <p>Every run ends in one of three answers. <b>Located</b> means one spot stands alone, which can still be wrong. <b>Ambiguous</b> means a few spots explain the sound equally well, or the best one could be luck. <b>Not located</b> means it won't guess.</p>
+  </div>
+  <div class="res">
+    <article class="wide">
+      <h3>Ten recordings it had never seen</h3>
+      <p class="big">1 of 10</p>
+      <p>In a blind test it found the right place once, about 400 m off. The other "located" answer was wrong by about 70 km, and none of the places it offered as "ambiguous" was right.</p>
+      <div id="blind" class="blind"></div>
+      <p>40 minutes each, from volunteers of the Eclipse Soundscapes project. The program got the sound and the date. The answers were kept out of the work on it until every run was saved.</p>
+    </article>
+    <article>
+      <h3>Example: Oyster Bay, fly-overs traced by hand</h3>
+      <p class="big">110 m</p>
+      <p>Ambiguous, from the sound and the date alone: two spots fit equally well. One is 110 m from the microphone, with the start of the recording right to half a second. The other is 134 km away, and nothing in the sound tells them apart.</p>
+    </article>
+    <article>
+      <h3>Example: Oyster Bay, fully automatic</h3>
+      <p class="big">130 m</p>
+      <p>Located, 130 m from the microphone, when it knows the start time to 15 seconds. Luck would match that well about 1 time in 145. The rule that decides this was made after seeing the answer. With only the date it says ambiguous, and its best guess is wrong, 53 km away.</p>
+    </article>
+  </div>
+</section>
+
+<section id="limits" class="band" aria-labelledby="h2d">
+  <h2 id="h2d">Where it stops working</h2>
+  <div class="two">
+    <ul>
+      <li><b>It needs two propeller planes.</b> They must be clear enough to trace. Jets roar without a steady tone, so they don't help.</li>
+      <li><b>It needs the date.</b> A start time isn't required, but it helped in our examples. With only the date, expect no answer, or a wrong one, far more often than a right one.</li>
+      <li><b>It covers the lower 48 states.</b> Planes that don't broadcast their position can't be matched.</li>
+      <li><b>It gives up on purpose.</b> A search that would take more than about 25 minutes on an ordinary computer ends as "not located".</li>
+      <li><b>A result is a lead, not proof.</b> Check it another way before you rely on it.</li>
+    </ul>
+    <div class="care">
+      <h3>If you post recordings</h3>
+      <p>Low hums in the background can place a recording, even an hour of what sounds like nothing. This program only listens between 18 and 600 Hz, so cutting everything below 600 Hz removes what it uses. Leaving out the date makes any search like this one far harder.</p>
+      <p>We built this for research, for teaching and for checking your own recordings. Please don't use it to find or follow someone without their consent.</p>
+    </div>
+  </div>
+</section>
+
+<section id="code" class="blue band" aria-labelledby="h2e">
+  <div class="cols">
+    <h2 id="h2e">Run it on your own recording</h2>
+    <p>One command, a sound file and its date in UTC. The first run for a date downloads that day's flights, about 2 to 4 GB. After that a run is planned to take 25 minutes at most.</p>
+  </div>
+  <div class="get">
+    <div>
+      <div class="cmd"><pre id="cmd1"><code>git clone https://github.com/oaydas/doppler-geolocation
+cd doppler-geolocation
+./locate recording.flac 2026-09-08</code></pre><button type="button" data-copy="cmd1">Copy</button></div>
+      <p>If you know when it started, add the time and how many seconds it may be off:</p>
+      <div class="cmd"><pre id="cmd2"><code>./locate recording.flac 2026-09-08 --start 2026-09-08T20:17:30 --tol 15</code></pre><button type="button" data-copy="cmd2">Copy</button></div>
+    </div>
+    <div>
+      <p class="links"><a class="go" href="https://github.com/oaydas/doppler-geolocation/archive/refs/heads/main.zip">Download the code</a><a href="https://github.com/oaydas/doppler-geolocation">See it on GitHub</a></p>
+      <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://aria2.github.io/">aria2</a>; uv installs everything else. Plan for 8 GB of free memory and 12 GB of disk. Free to use under the MIT licence.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="deep band">
+  <h2>Credits</h2>
+  <ul>
+    <li><b>Idea and Oyster Bay recording:</b> colsto, <a href="https://www.youtube.com/watch?v=UytYrhYLOKI">I discovered a sound that leaks your exact location</a></li>
+    <li><b>Sound analysis:</b> built on audio-flyover-geolocation by AlanBacker, MIT licence</li>
+    <li><b>Flights:</b> <a href="https://www.adsb.lol/docs/open-data/historical/">adsb.lol</a> contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></li>
+    <li><b>Blind-test recordings:</b> <a href="https://eclipsesoundscapes.org/">Eclipse Soundscapes</a>, CC BY 4.0</li>
+    <li><b>Coastline:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL, through geo-maps</li>
+    <li><b>State outlines:</b> US Census Bureau, through us-atlas</li>
+  </ul>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

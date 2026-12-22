@@ -1,0 +1,72 @@
+{
+ "name": "H1",
+ "trace_csv": "H1.csv",
+ "fit": {
+  "f0": 112.74926630411804,
+  "v": 42.13564380835797,
+  "d": 409.95626498911076,
+  "t_cpa_rx": 3133.7912388872596,
+  "sigma": {
+   "f0": 0.6283700411194517,
+   "v": 3.6357906544481726,
+   "d": 101.35605204418131,
+   "t_cpa_rx": 0.6615768288591264
+  },
+  "rms_hz": 1.1111740119737281,
+  "rms_left_hz": 0.8843797020237331,
+  "rms_right_hz": 1.3548707954145571,
+  "n_points": 142,
+  "n_inliers": 142,
+  "resid_corr_time": 6.339045140248556,
+  "sigma_inflation": 2.51774604363676,
+  "n_eff": 22.40085010570411,
+  "corr_v_d": 0.9736213827853463,
+  "f_hi_asym": 128.53964767324877,
+  "f_lo_asym": 100.41396833567559,
+  "cpa_slope_hz_s": -1.4235782525984015,
+  "c": 343.0
+ },
+ "fit_split": {
+  "f0": 107.99525988885023,
+  "v": 47.13863911787648,
+  "v_in": 57.19121141563299,
+  "v_out": 37.08606682011996,
+  "d": 677.6884939271341,
+  "t_cpa_rx": 3136.89884411229,
+  "v_span": [
+   37.08606682011996,
+   57.19121141563299
+  ],
+  "sigma": {
+   "f0": 1.5085242732074067,
+   "v": 14.25109778125211,
+   "v_in": 6.496557926926153,
+   "v_out": 5.320263155553552,
+   "d": 200.49096689503986,
+   "t_cpa_rx": 1.2310309351991242
+  },
+  "rms_hz": 1.0218999910498403,
+  "n_inliers": 142,
+  "c": 343.0
+ },
+ "constraints": {
+  "v_min": 5.0,
+  "v_max": 91.77747802634786,
+  "k_min": 2.164053056450514,
+  "k_max": 5.6532595441017,
+  "d_min": 30.0,
+  "d_max": 3892.2823300332416,
+  "t_rec": 3135.345041499775,
+  "t_tol": 5.5538026125152555,
+  "d_fit_min": 105.88810885656682,
+  "d_fit_max": 714.0244211216548,
+  "f0": 112.74926630411804,
+  "f0_rel_tol": 0.016719489049921238
+ },
+ "half_span_s": 16.291238887259624,
+ "notes": [
+  "approach/recede speeds differ (57 vs 37 m/s): speed or climb changed during the pass - v and d individually biased; k=v^2/d window still holds",
+  "search distance window 30-3892 m follows from the speed and k windows, not from the distance fit (106-714 m at 3 sigma), so the funnel restricts distance only loosely; if the aircraft flew steadily, a smaller --v-margin narrows it"
+ ],
+ "implausible": []
+}

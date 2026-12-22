@@ -1,0 +1,27 @@
+"""PARKED (v3.3 PR-A, PARKED_MODE_K.md): mode K's inputs to kt_evidence.py, moved verbatim out of it. Nothing runs
+this: kt_evidence.main refuses a K run. To revive K, move k_inputs back into kt_evidence.py (it reads that module's
+WORK, read_json, fly_entry and windows_by_label) and restore main's K branch:
+    hyps, fly, groups, held, specs, fits = (k_inputs if RUN["mode"] == "K" else c_inputs)(RUN)
+    keys = [r["group"] for r in hyps] if RUN["mode"] == "K" else None   # K: one sub-answer per seed group
+"""
+
+
+def k_inputs(run):
+    """Mode K's finalists and hold-outs: ranked_k.json's finalists, seeds_k.json's fits and groups; a finalist holds
+    out every group but its seed's. Heard specs: the given clock (its window's start), slip +-tau, quiet time the
+    recording less its seed group's fly-overs."""
+    seeds = read_json(WORK / "seeds_k.json")
+    hyps = read_json(WORK / "ranked_k.json")["finalists"]
+    fits = seeds["fits"]
+    name_ix = {f["name"]: k for k, f in enumerate(fits)}
+    groups = [[name_ix[n] for n in g] for g in seeds["groups"]]
+    fly = [fly_entry(f) for f in fits]
+    wins = windows_by_label(run)
+    held, specs = [], []
+    for r in hyps:
+        held.append([g for g in range(len(groups)) if g != r["group"]])
+        start, tau = wins[r["window"]]
+        specs.append({"lat": r["lat"], "lon": r["lon"], "elev": r["elev"], "rec0": start, "slack_s": tau,
+                      "evs": [fits[j]["constraints"] for j in groups[r["group"]]]})
+    return hyps, fly, groups, held, specs, fits
+

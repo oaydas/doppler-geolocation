@@ -1,0 +1,23 @@
+{
+  "_comment": "Test recordings with known answers. 'truth' is for grading only: never feed it to a locator. The audio files themselves are not redistributable; scripts/fetch_data.py downloads them from 'source' and checks 'sha256'.",
+  "oyster_bay": {
+    "file": "audio/oyster_bay.webm",
+    "source": "https://youtu.be/4CxVxuMVkMc",
+    "source_title": "Unknown location - raw audio (colsto)",
+    "youtube_format": "251",
+    "sha256": "6884324b4fb9babbc89b10de71f283dd338766a15d2fbd1aeedb52216276692d",
+    "date": "2026-09-08",
+    "duration_s": 3600.18,
+    "truth": {
+      "lat": 40.876466,
+      "lon": -73.524951,
+      "rec_start_utc": "2026-09-08T20:17:30Z",
+      "provenance": "Answer given in colsto's video; same values in mjshiggins/dopplertrack docs and the walkthrough branch.",
+      "events": [
+        {"t_cpa_s": 2156, "aircraft": "N22NY", "icao": "a1dfeb", "type": "PC12"},
+        {"t_cpa_s": 3076, "aircraft": "N93CQ", "icao": "ace391", "type": "B350"},
+        {"t_cpa_s": 1409, "aircraft": "N7681Y", "icao": "aa61d2", "type": "PA30", "note": "faint third fly-over"}
+      ]
+    }
+  }
+}

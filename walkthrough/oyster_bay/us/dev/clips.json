@@ -1,0 +1,32 @@
+{
+ "note": "Dev clips and modes for dev/regress.py. Truth-free: no start times, sites or aircraft; those come from DEV_TRUTH, outside git. 'recording' is a committed folder under recordings/; null means the clip is re-picked from 'audio' by pick_events.py into REC_ROOT (outside the tree) under the name 'pick'. Paths are relative to the repository root.",
+ "clips": {
+  "oyster_bay": {"recording": "oyster_bay", "audio": "audio/oyster_bay.webm", "date": "2026-09-08",
+                 "note": "fly-overs traced by hand (v2)"},
+  "oyster_bay_auto": {"recording": "oyster_bay_auto", "audio": "audio/oyster_bay.webm", "date": "2026-09-08",
+                      "note": "picked by pick_events.py v2"},
+  "TS01": {"recording": null, "pick": "TS01_v31", "audio": "test-suite/clips/TS01.flac", "date": "2024-04-06",
+           "note": "no v3.1 pick committed: re-picked"},
+  "TS02": {"recording": "TS02_v31ks", "audio": "test-suite/clips/TS02.flac", "date": "2024-04-06"},
+  "TS03": {"recording": "TS03_v31ks", "audio": "test-suite/clips/TS03.flac", "date": "2024-04-06"},
+  "TS04": {"recording": null, "pick": "TS04_v31", "audio": "test-suite/clips/TS04.flac", "date": "2024-04-06",
+           "note": "v3.1's picker stops with one fly-over: re-picked, and recorded as stopped"},
+  "TS05": {"recording": "TS05_v31ks", "audio": "test-suite/clips/TS05.flac", "date": "2024-04-06"},
+  "TS06": {"recording": "TS06_v31ks", "audio": "test-suite/clips/TS06.flac", "date": "2024-04-06"}
+ },
+ "modes": {
+  "none": {"tol_s": null, "note": "mode A: no time given (v3.1 as committed)"},
+  "tau3": {"tol_s": 3, "start": "exact",
+           "note": "the true start given +-3 s, as in the TS02-TS06 known-start dev runs"},
+  "tau15": {"tol_s": 15, "start": "offset", "offset_s": 10,
+            "note": "the K/C boundary of PLAN_v3.2.md; the start given is 10 s late, inside the tolerance"},
+  "tau60": {"tol_s": 60, "start": "floor_minute",
+            "note": "the start floored to the minute (0 to 59 s early); meaningful once v3.2's mode C exists"},
+  "k3": {"tol_s": 3, "start": "exact", "inputs": true,
+         "note": "v3.2.1 exact route from an inputs.json (never config.json): mode C, or K when the pick stopped; the true start, tau 3 s (PLAN 4, condition 2)"},
+  "k15": {"tol_s": 15, "start": "offset", "offset_s": 10, "inputs": true,
+          "note": "v3.2.1 exact route at K_MAX_TOL (tau 15 s, inclusive: K is the fallback when the pick stopped): the start given 10 s late"},
+  "c60": {"tol_s": 60, "start": "floor_minute", "inputs": true,
+          "note": "v3.2 mode C: the true start floored to the minute, tau 60 s (PLAN 4, condition 4)"}
+ }
+}

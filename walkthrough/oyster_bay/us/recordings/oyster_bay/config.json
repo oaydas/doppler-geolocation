@@ -1,0 +1,9 @@
+{
+ "name": "oyster_bay",
+ "date": "2026-09-08",
+ "rec_len": 3600.0,
+ "spec": "work/oyster_bay.spec.npz",
+ "events": ["E1.json", "E2.json"],
+ "holdout_s": [1408.8],
+ "note": "Events traced by hand (afg trace --steady 20 on the default spectrogram); hold-out time from the faint third fly-over."
+}

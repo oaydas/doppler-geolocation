@@ -1,0 +1,53 @@
+{
+  "_comment": "How each tool narrowed the aircraft of 2026-09-08 down to one answer on the Oyster Bay clip. Every count comes from a run recorded in the named report; nothing is estimated.",
+  "common": [
+    {"label": "aircraft in the adsb.lol archive (world)", "n": 79049, "source": "flyover-locate.md / walkthrough-oyster-bay.md"},
+    {"label": "aircraft with any point over the continental US", "n": 48496, "source": "scripts/extract_traces.py run, adsb_conus_extract.log"}
+  ],
+  "tools": {
+    "walkthrough (real audio, whole US)": {
+      "report": "walkthrough-oyster-bay.md", "result": "1 survivor, 123 m",
+      "steps": [
+        {"label": "aircraft seen over the US", "n": 46314},
+        {"label": "non-jet track pieces", "n": 112373},
+        {"label": "flight pairs heard ~920 s apart, tracks crossing", "n": 1807},
+        {"label": "pairs fitting both curves within the cut", "n": 31},
+        {"label": "pass the quiet check", "n": 22},
+        {"label": "pass the held-out third fly-over", "n": 1}
+      ]
+    },
+    "dopplertrack (box, README windows + faint extra)": {
+      "report": "dopplertrack.md", "result": "rank 1, 32 m, located p=0.00027",
+      "steps": [
+        {"label": "propeller flights over the US", "n": 35427},
+        {"label": "traces in the search box", "n": 956},
+        {"label": "flight pairs joined (timing + distance)", "n": 3019},
+        {"label": "pairs with lattice points passing the gates", "n": 298},
+        {"label": "pairs re-scored with the faint extra fly-over", "n": 199},
+        {"label": "winner", "n": 1}
+      ]
+    },
+    "flyover-locate (box)": {
+      "report": "flyover-locate.md", "result": "rank 1, 354 m",
+      "steps": [
+        {"label": "aircraft with points in the region", "n": 3891},
+        {"label": "prop / unknown flights", "n": 3001},
+        {"label": "candidate flight pairs (stage A)", "n": 2549},
+        {"label": "pairs scored against the audio (stage B)", "n": 107},
+        {"label": "pairs refined", "n": 5},
+        {"label": "winner", "n": 1}
+      ]
+    },
+    "audio-flyover-geolocation (box)": {
+      "report": "audio-flyover-geolocation.md", "result": "WRONG: 52.8 km (true pair rank 4)",
+      "steps": [
+        {"label": "traces touching the padded box", "n": 4588},
+        {"label": "flight segments ingested", "n": 12180},
+        {"label": "flights matching event 1 class and speed", "n": 350},
+        {"label": "unique candidate points scored", "n": 30202},
+        {"label": "flight-pair hypotheses", "n": 73},
+        {"label": "best (wrong pair)", "n": 1}
+      ]
+    }
+  }
+}

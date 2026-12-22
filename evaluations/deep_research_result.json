@@ -1,0 +1,257 @@
+{
+ "question": "Research the state of the art in acoustic geolocation of a recording from the Doppler shift of aircraft (especially propeller aircraft) flying over it, matched against ADS-B flight tracks. Cover: (1) academic papers on narrow-band passive acoustic estimation of aircraft speed, altitude, closest-approach distance and time from a single microphone (e.g. B. G. Ferguson 1992 JASA and follow-ups, Ferguson & Quinn, Lo & Ferguson, propeller blade-pass tone tracking, instantaneous-frequency / time-frequency ridge tracking methods), and accuracy they report; (2) papers and work on locating a microphone or recording from aircraft/vehicle sounds plus known trajectories, and multimedia/audio forensic geolocation (including electrical network frequency, thunder/lightning, and other environmental-signal methods); (3) open-source implementations of colsto's Nov 2026 'I discovered a sound that leaks your exact location' method beyond mjshiggins/dopplertrack, AlanBacker/audio-flyover-geolocation and flyover-locate, plus discussion and critiques of it; (4) known error sources and their size: sound speed and temperature, wind, atmospheric refraction, multipath/ground reflection, ADS-B position/altitude accuracy and coverage gaps (non-ADS-B aircraft, MLAT, privacy ICAO addresses), barometric vs geometric altitude, codec/compression effects on narrow tones; (5) ADS-B historical data sources (adsb.lol, ADS-B Exchange, OpenSky Network, FlightAware), their coverage, licensing and access limits; (6) countermeasures and privacy implications. Prefer peer-reviewed papers and primary sources; give citations with URLs/DOIs and note what each finding implies for building a better pipeline.",
+ "summary": "The physics is well established. A single microphone can recover a propeller aircraft's speed, closest-approach distance and time, and blade-pass rest frequency by fitting a straight-line, constant-speed Doppler model to the time-frequency ridge of the blade-pass tone. This comes from the peer-reviewed Ferguson / Quinn / Lo line of work at DSTO, 1992-2014. The newest validation, a Nov 2026 preprint that fits 40 phone recordings against ADS-B, finds agreement within about 3% in speed and 12% in height, but only on the 8 steady passes. It also shows that leaving out sound-travel delay pushes the closest-approach time several seconds late. In practice, colsto-style geolocation rarely works on ordinary recordings. A pre-registered Nov 2026 test (AircraftWitness, arXiv 2611.08791) placed curated clear-pass clips within 1 km only 6-8% of the time on a GPS-timed network. On 1,600 random public recordings the locators placed at most 2. Most misses came from having no matching archived flight, not from the Doppler fit. The main error sources found are sound speed and temperature (about 1.7% per 10 K, which scales speed and range directly), wind, upward-refraction shadow zones at roughly 1 km and beyond, propagation delay, RPM drift, and treating ADS-B barometric altitude as geometric height (often off by more than 245 ft). Electrical network frequency (ENF) is a complementary environmental signal. It pins down recording time well but location only to the grid (about 77-82% correct grid for audio) or to tens of miles within a grid when reference anchors exist, so it serves as a prior or cross-check, not a locator.",
+ "findings": [
+  {
+   "claim": "For propeller aircraft and helicopters, the tone to track is the blade-pass (blade-rate) line, which is shaft rate times number of blades. The established method estimates its instantaneous frequency over short windows (STFT or Wigner-Ville distribution) at one ground sensor. It then fits a straight-line, constant-speed, constant-altitude kinematic model to recover aircraft speed, altitude / closest-approach distance, and the rest blade-rate frequency. This single-sensor narrow-band approach was validated on turboprops and rotary-wing aircraft.",
+   "confidence": "high",
+   "sources": [
+    "Ferguson & Quinn 1994, JASA 96(2):821-827, DOI 10.1121/1.410320, https://researchers.mq.edu.au/en/publications/application-of-the-short-time-fourier-transform-and-the-wigner-vi/",
+    "Ferguson & Lo 2000, JASA 108(4):1763-1771, DOI 10.1121/1.1286150 (Crossref: https://api.crossref.org/works/10.1121/1.1286150)",
+    "Lo & Ferguson 2014, IEEE J. Oceanic Eng. 39(4):607-619, DOI 10.1109/JOE.2013.2285740 (corroborating)",
+    "https://data.zhenzhi.com/details/1/914261567"
+   ],
+   "evidence": "Ferguson & Quinn 1994 validated estimates against onboard records from 18 turboprop transits at 150-250 kt and 250-1500 ft. Ferguson & Lo 2000 state that the narrow-band method requires time-frequency analysis of the signal received by a single sensor, under a straight-line, constant speed and altitude model. Their broadband method needs sensor pairs (GCC-PHAT time differences). Piston engines add firing-frequency tones, and a harmonic can sometimes be stronger than the fundamental. Pipeline implications: (a) search several harmonic candidates rather than assuming the fundamental; (b) the constant-velocity assumption means the matching ADS-B segment near closest approach should be checked for straightness and steady speed and altitude, or the curved ADS-B track should be used directly. None of the verified abstracts give accuracy figures.",
+   "vote": "3-0 (claims 0-4)"
+  },
+  {
+   "claim": "Against ADS-B, a full-curve nonlinear fit of the frequency-time ridge with sound-travel delay modeled (parameters f0, V, Rmin, tpc) matches within about 3% in speed and 12% in height for steady passes, and does worse when speed or height changes. Leaving out the propagation delay barely changes speed and height but always puts closest approach late by roughly Rmin/c. That is about 5 s for one pass, or hundreds of metres along track. With delay modeled, acoustic and ADS-B closest-approach times usually agree within 1-2 s. An older peer-reviewed single-point Doppler speed method reports below 10% speed error.",
+   "confidence": "medium",
+   "sources": [
+    "Pathak, Rakestraw & Singh, arXiv:2611.12033 (Nov 2026), DOI 10.48550/arXiv.2611.12033, https://arxiv.org/pdf/2611.12033",
+    "Drozdov et al. 2020, Moscow Univ. Physics Bulletin 75:459-464, DOI 10.3103/S0027134920050082, https://link.springer.com/article/10.3103/S0027134920050082"
+   ],
+   "evidence": "Pathak et al. used 40 smartphone recordings within about 5 km of a general-aviation airport, mostly small propeller aircraft at slant distances of 0.3-5.7 km. The 3%/12% figures come from only the 8 steady passes. Height is H = sqrt(Rmin^2 - L^2), using the ADS-B ground offset L, so height error grows sharply when L/H is large, and some passes give Rmin < L. Ridges were traced by hand, and noisy recordings were excluded. Delay bias scales from about 1 s at 0.3 km to about 17 s at 5.7 km. Drozdov's figure comes from the abstract only (paywalled); the method uses shifts of equal-SPL spectral components, and the authors say direct/ground-reflected interference and sound-speed variation must be modeled to do better. Pipeline implications: always fit the retarded-time model; use about 3-10% speed tolerance in ADS-B matching; weight timing matches knowing the residual is 1-2 s.",
+   "vote": "3-0 (claims 14, 15, 17)"
+  },
+  {
+   "claim": "Real-world success rates for colsto-style Doppler/ADS-B geolocation are low and limited by ADS-B coverage. In a pre-registered test at 24 new places, the best of three locators placed clear-pass clips within 1 km at 4 places, where uniform chance predicts 0.57 (p = 0.0065 after correcting for picking the best). With the wrong time or swapped audio it placed none. On 360 GPS-timed five-minute clips (Australian Acoustic Observatory, 7 places), the reference locator and open-source dopplerprint placed only 6% and 8% within 1 km. On 1,600 random public recordings the locators answered at most 20 times and placed at most 2.",
+   "confidence": "medium",
+   "sources": [
+    "Atallah, 'AircraftWitness: How Often Aircraft Can Locate Recordings', arXiv:2611.08791 (5 Nov 2026), DOI 10.48550/arXiv.2611.08791, https://arxiv.org/pdf/2611.08791"
+   ],
+   "evidence": "Of the 24 places, the reference locator hit 2 (p = 0.016), dopplerprint 4 (p = 7e-7) and Unheard 1. On A2O, resampling whole recorders gives 3-8% and 5-12%. The reference found no matching flight for 241 of 360 packets and no pass for 21. At every hit the nearest archived aircraft was a propeller aircraft or helicopter within 10 km. In the random-recordings run, the reference answered 13 times and placed 2, Unheard 20 and 1, dopplerprint 7 and 0. That run was time-bounded: only 1,378 recordings yielded audio and up to 73 were unfinished. The dopplerprint A2O result was run post hoc. The author says the paper measures today's tools and that a better locator could do more. Pipeline implications: the bottleneck is ADS-B or track availability and pass detection, not fit precision; target propeller and helicopter passes within about 10 km; use null controls (time shift, swapped audio) to calibrate false positives.",
+   "vote": "3-0 (claims 11, 12, 13)"
+  },
+  {
+   "claim": "Atmospheric and kinematic error sources are significant at the kilometre scale. Sound speed fixed at 340 m/s without temperature correction gives about 1.7% error per 10 K, and V and Rmin scale linearly with c. Wind is usually not modeled, so fitted speed is compared with ADS-B ground speed. Engine or propeller RPM changes break the constant-f0 assumption. Upward refraction, where sound speed falls with height (upwind or under a temperature lapse), produced a shadow zone about 1 km from a helicopter at 40 m altitude. Beyond it, 100-200 Hz energy fell well below spherical-spreading predictions but not to zero, and the effect depended on direction.",
+   "confidence": "medium",
+   "sources": [
+    "arXiv:2611.12033, https://arxiv.org/pdf/2611.12033 (Sec. 5)",
+    "Brienzo (MIT Lincoln Lab), 'Effect of Wind and Temperature Gradients on Received Acoustic Energy', NASA NTRS N91-16697, https://ntrs.nasa.gov/api/citations/19910007384/downloads/19910007384.pdf"
+   ],
+   "evidence": "Pathak et al. list each limitation explicitly. ADS-B discrete sampling and position errors also make the ground offset L uncertain. Brienzo measured with a nine-microphone array and TSPI ground truth; inbound and outbound runs differed, and a jet showed a 1-3 km shadow with recovery at 4-6 km. Linking shadow zones to asymmetric, usable Doppler segments around closest approach is an inference, not measured tone SNR. A related claim that a Fast Field Program driven by measured profiles reliably improves audibility prediction was refuted 1-2. Pipeline implications: feed in local temperature and wind (METAR or reanalysis); allow f0 to drift slowly; expect the tone track to drop out asymmetrically with wind direction; weight ridge points by SNR.",
+   "vote": "3-0 (claims 16, 18)"
+  },
+  {
+   "claim": "ADS-B barometric altitude is not geometric height. In one study only 8.7% of barometric-vs-geometric deviations were under 245 ft (the RVSM ASE limit), so most differences were larger. A Doppler pipeline that treats baro altitude as true height can be off by hundreds of feet. It should prefer the GNSS geometric altitude (corrected from WGS84 ellipsoid height to MSL / terrain) or correct baro altitude with local QNH and temperature.",
+   "confidence": "medium",
+   "sources": [
+    "Syd Ali & Taib 2019, J. Navigation 72(5):1140-1158, DOI 10.1017/S0373463319000201, https://cambridge.org/core/journals/journal-of-navigation/article/study-on-geometric-and-barometric-altitude-data-in-automatic-dependent-surveillance-broadcast-adsb-messages/F44587C944F9C41E7B88A96419EBFAF7"
+   ],
+   "evidence": "Only the abstract was available, so sample, region and dates are unverified, and the sample was probably high-altitude airliners. Independent physics backs the size of the effect: pressure altitude is referenced to 1013.25 hPa, giving about 27 ft per hPa of QNH offset plus about 4% per 10 C of non-ISA temperature. Many general-aviation aircraft report geometric height only as the baro-GNSS difference field, or not at all. Comparing raw differences with an ASE limit mixes atmospheric effects with altimeter error.",
+   "vote": "3-0 (claim 19)"
+  },
+  {
+   "claim": "Electrical network frequency (ENF), the mains-hum fluctuation around 50/60 Hz, gets embedded in recordings and is a strong signal for time stamping or verification. Its main fluctuation pattern is the same across a whole grid, so it locates a recording only to the grid. Grid classification on the SP Cup 2016 data (9 grids) reached 84.0% overall test accuracy, but only 81.7% (60 Hz) and 77.3% (50 Hz) for audio, against about 96% for direct power recordings. Within a grid, cross-correlating high-pass-filtered ENF from concurrent anchor recordings can estimate distance to about 24 miles from a 15-minute segment. That gives a feasible region, not a point.",
+   "confidence": "high",
+   "sources": [
+    "Garg, 'Time and Location Forensics for Multimedia', UMD PhD dissertation 2013, https://drum.lib.umd.edu/handle/1903/14790",
+    "Chowdhury & Sarkar, arXiv:1912.09428, https://arxiv.org/abs/1912.09428",
+    "Garg, Hajj-Ahmad & Wu, arXiv:2105.00668, https://arxiv.org/abs/2105.00668",
+    "Hajj-Ahmad, Garg & Wu, ICASSP 2013, https://www.mast.umd.edu/files/paper_ENF/conf_paper6_ICASSP13.pdf",
+    "Ngharamike et al. 2025, Scientific Reports 15:19614, DOI 10.1038/s41598-025-89184-w"
+   ],
+   "evidence": "Chowdhury & Sarkar label a recording 'none of the grids' when the posterior probability is below 0.6, and audio misclassification is about 18-23%. The 24-mile figure is one city pair (Princeton-Atlanta) using clean power-mains recordings; the authors expect noisier results from audio and video. The 2025 smartphone-video intra-grid study reports correlations, not km errors, and says it approximates a region rather than giving pinpoint accuracy. ENF needs audible mains hum, so battery or outdoor recordings may have none, and false positives in the band are possible. Pipeline implications: use ENF to verify or refine the recording timestamp, which matters for selecting ADS-B tracks, and as a coarse 50/60 Hz or interconnection prior. Do not use it for fine location.",
+   "vote": "3-0 for claims 6-10; 2-1 for claim 5 (intra-grid wording needed qualification)"
+  },
+  {
+   "claim": "The OpenSky Network's full historical archive (Trino) goes back a long way: state_vectors_data4 is unlimited since 2013, and flights_data4 since 2016. Free access is limited to university-affiliated researchers, government organisations and aviation authorities doing aviation research or incident investigation. Private and commercial users need a licence, and applications are reviewed and can be declined or revoked.",
+   "confidence": "high",
+   "sources": [
+    "OpenSky Trino documentation, https://openskynetwork.github.io/opensky-api/trino.html",
+    "traffic-viz OpenSky DB docs, https://traffic-viz.github.io/data_sources/opensky_db.html (corroborating)"
+   ],
+   "evidence": "The official documentation was fetched on 2026-11-28. Coverage in 2013-2016 was sparse and mostly European, and low-altitude GA aircraft are often below receiver coverage. Unlimited retention does not mean complete coverage. Free sample datasets and the short-window REST API exist but are not the full history. Pipeline implication: a hobbyist or commercial pipeline may not qualify for Trino, so plan for fallback sources and for coverage gaps, which AircraftWitness identifies as the dominant failure mode.",
+   "vote": "3-0 (claims 20, 21)"
+  }
+ ],
+ "caveats": "The two most relevant modern results, AircraftWitness (arXiv 2611.08791) and Pathak et al. (arXiv 2611.12033), are November 2026 arXiv preprints that have not been peer-reviewed. Both are small: 24 places, and 8 steady passes behind the 3%/12% figures. Their numbers describe today's tools and may change quickly. AircraftWitness is listed as single-author in the PDF but shows extra authors on the abstract page, and it admits partial blinding weaknesses. Several sources were read from the abstract only because of paywalls (Drozdov 2020; Syd Ali & Taib 2019), so sample details are unverified. The Ferguson-line papers are peer-reviewed and stable physics, but no verified accuracy figures from Ferguson 1992 or the later papers made it into the confirmed set. Ground-reflection multipath as a major error source (from the Drozdov abstract) and the value of FFP / met-profile propagation modelling were both refuted in voting as stated, so they are unconfirmed rather than disproven. The refraction evidence is one roughly 1990 conference paper. Several parts of the research question produced no verified claims: adsb.lol, ADS-B Exchange and FlightAware coverage and licensing; MLAT, non-ADS-B aircraft and privacy ICAO addresses; codec and compression effects on narrow tones; thunder and other environmental-signal geolocation; open-source implementations beyond those named, and critiques of colsto's method; countermeasures. Conclusions on those topics should not be drawn from this report.",
+ "openQuestions": [
+  "How do lossy codecs (AAC/Opus/MP3 at typical phone and social-media bitrates) distort or remove the low-frequency blade-pass tones and their fine frequency trajectory? Would that measurably degrade closest-approach estimates?",
+  "How much of the 241/360 'no matching flight' failure in AircraftWitness comes from ADS-B coverage gaps (low GA aircraft, non-equipped aircraft, privacy/anonymous ICAO addresses, MLAT-only targets) versus the choice of archive? Would combining adsb.lol, ADS-B Exchange and OpenSky raise hit rates?",
+  "What localisation error, in metres, does a full retarded-time fit that is temperature- and wind-corrected and matched against curved ADS-B tracks achieve on unselected recordings? Can ground-reflection interference (Lloyd's mirror) be exploited, rather than suppressed, to add height information?",
+  "Which countermeasures (low-pass filtering, tone notching, time-stretching, deliberate timestamp removal) defeat the method in practice, and can they be detected forensically?"
+ ],
+ "refuted": [
+  {
+   "claim": "ENF classification resolves only which power grid a recording came from (inter-grid), not a precise position. Differences within one grid are subtle, so ENF on its own cannot narrow location below grid scale.",
+   "vote": "0-3",
+   "source": "https://arxiv.org/html/2403.18402v1"
+  },
+  {
+   "claim": "To reduce Doppler-based errors, the method has to model interference between the direct sound wave and the wave reflected off the ground. This is evidence that ground-reflection multipath is a significant error source for flyover Doppler analysis.",
+   "vote": "1-2",
+   "source": "https://link.springer.com/article/10.3103/S0027134920050082"
+  },
+  {
+   "claim": "A Fast Field Program propagation model driven by measured sound-speed profiles (tethered balloon up to 300 m) predicted the observed shadow zones well. Simple spherical spreading did not. Including a meteorological sound-speed profile (for example from reanalysis or radiosonde data) should improve predictions of which aircraft are audible and at what range.",
+   "vote": "1-2",
+   "source": "https://ntrs.nasa.gov/api/citations/19910007384/downloads/19910007384.pdf"
+  }
+ ],
+ "unverified": [],
+ "sources": [
+  {
+   "url": "https://independent.academia.edu/BrianFerguson2",
+   "quality": "unreliable",
+   "angle": "Academic: narrow-band passive acoustic flight parameter estimation",
+   "claimCount": 0
+  },
+  {
+   "url": "https://researchers.mq.edu.au/en/publications/application-of-the-short-time-fourier-transform-and-the-wigner-vi/",
+   "quality": "primary",
+   "angle": "Academic: narrow-band passive acoustic flight parameter estimation",
+   "claimCount": 4
+  },
+  {
+   "url": "https://data.zhenzhi.com/details/1/914261567",
+   "quality": "primary",
+   "angle": "Academic: narrow-band passive acoustic flight parameter estimation",
+   "claimCount": 5
+  },
+  {
+   "url": "https://manuscript.isc.ac/Inventory/49/1763328.htm",
+   "quality": "secondary",
+   "angle": "Academic: narrow-band passive acoustic flight parameter estimation",
+   "claimCount": 4
+  },
+  {
+   "url": "https://arxiv.org/pdf/1912.09428",
+   "quality": "primary",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 5
+  },
+  {
+   "url": "https://ar5iv.labs.arxiv.org/html/2105.00668",
+   "quality": "primary",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 5
+  },
+  {
+   "url": "https://drum.lib.umd.edu/handle/1903/14790",
+   "quality": "primary",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 5
+  },
+  {
+   "url": "https://levelup.gitconnected.com/your-videos-audio-can-give-away-your-exact-location-d6e6a05a5969",
+   "quality": "unreliable",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 0
+  },
+  {
+   "url": "https://arxiv.org/html/2403.18402v1",
+   "quality": "primary",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.nmt.edu/academics/ees/theses/2013t_johnson_rl.pdf",
+   "quality": "primary",
+   "angle": "Forensic geolocation of recordings from environmental signals",
+   "claimCount": 4
+  },
+  {
+   "url": "https://github.com/lizTheDeveloper/flyover-scrub",
+   "quality": "blog",
+   "angle": "Practitioner: colsto method, open-source implementations and critiques",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/pdf/2611.08791",
+   "quality": "primary",
+   "angle": "Practitioner: colsto method, open-source implementations and critiques",
+   "claimCount": 5
+  },
+  {
+   "url": "https://simonwillison.net/2026/Nov/3/a-sound-that-leaks-your-exact-location/",
+   "quality": "blog",
+   "angle": "Practitioner: colsto method, open-source implementations and critiques",
+   "claimCount": 4
+  },
+  {
+   "url": "https://www.schneier.com/blog/archives/2026/11/pinpointing-location-of-videos-from-background-airplane-sounds.html",
+   "quality": "blog",
+   "angle": "Practitioner: colsto method, open-source implementations and critiques",
+   "claimCount": 5
+  },
+  {
+   "url": "https://github.com/cbonitz/doppler-experiments/blob/main/README.md",
+   "quality": "blog",
+   "angle": "Practitioner: colsto method, open-source implementations and critiques",
+   "claimCount": 5
+  },
+  {
+   "url": "https://arxiv.org/pdf/2611.12033",
+   "quality": "primary",
+   "angle": "Error sources: atmospheric propagation and ADS-B accuracy",
+   "claimCount": 5
+  },
+  {
+   "url": "https://link.springer.com/article/10.3103/S0027134920050082",
+   "quality": "primary",
+   "angle": "Error sources: atmospheric propagation and ADS-B accuracy",
+   "claimCount": 5
+  },
+  {
+   "url": "https://ntrs.nasa.gov/api/citations/19910007384/downloads/19910007384.pdf",
+   "quality": "primary",
+   "angle": "Error sources: atmospheric propagation and ADS-B accuracy",
+   "claimCount": 5
+  },
+  {
+   "url": "https://cambridge.org/core/journals/journal-of-navigation/article/study-on-geometric-and-barometric-altitude-data-in-automatic-dependent-surveillance-broadcast-adsb-messages/F44587C944F9C41E7B88A96419EBFAF7",
+   "quality": "primary",
+   "angle": "Error sources: atmospheric propagation and ADS-B accuracy",
+   "claimCount": 4
+  },
+  {
+   "url": "https://openskynetwork.github.io/opensky-api/trino.html",
+   "quality": "primary",
+   "angle": "ADS-B historical data sources and privacy countermeasures",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.adsb.lol/docs/open-data/historical/",
+   "quality": "primary",
+   "angle": "ADS-B historical data sources and privacy countermeasures",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.adsbexchange.com/data-products/sample-data/",
+   "quality": "primary",
+   "angle": "ADS-B historical data sources and privacy countermeasures",
+   "claimCount": 5
+  },
+  {
+   "url": "https://www.faa.gov/air_traffic/technology/equipadsb/privacy",
+   "quality": "primary",
+   "angle": "ADS-B historical data sources and privacy countermeasures",
+   "claimCount": 5
+  }
+ ],
+ "stats": {
+  "angles": 5,
+  "sourcesFetched": 23,
+  "claimsExtracted": 100,
+  "claimsVerified": 25,
+  "confirmed": 22,
+  "killed": 3,
+  "unverified": 0,
+  "afterSynthesis": 7,
+  "urlDupes": 1,
+  "budgetDropped": 6,
+  "agentCalls": 105
+ }
+}

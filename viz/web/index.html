@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flyover Map</title>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<style>
+  :root { --panel: rgba(18,20,24,.88); --fg: #eef0f3; --muted: #9aa3ad; --line: #2c3138; --accent: #00e5ff; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--fg);
+               font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .panel { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+           padding: 12px 14px; backdrop-filter: blur(6px); max-height: calc(100% - 140px); overflow: auto; }
+  #layers { top: 12px; left: 12px; width: 270px; }
+  #funnel { top: 12px; right: 12px; width: 360px; }
+  #time { left: 12px; right: 12px; bottom: 12px; display: flex; gap: 12px; align-items: center; padding: 10px 14px; }
+  h1 { font-size: 15px; margin: 0 0 6px; } h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); margin: 12px 0 6px; }
+  label { display: flex; align-items: center; gap: 8px; margin: 3px 0; cursor: pointer; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  button { background: #2b3139; color: var(--fg); border: 1px solid #3b434d; border-radius: 6px; padding: 5px 10px;
+           cursor: pointer; font: inherit; } button:hover { background: #353d47; }
+  select { background: #2b3139; color: var(--fg); border: 1px solid #3b434d; border-radius: 6px; padding: 4px; font: inherit; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  #clock { font-variant-numeric: tabular-nums; min-width: 150px; }
+  .tool { margin: 10px 0 4px; font-weight: 600; } .res { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .bar { position: relative; height: 18px; margin: 2px 0; border-radius: 4px; background: #222830; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg,#00b8d4,#00e5ff); opacity: .45; }
+  .bar span { position: relative; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+  .bar b { position: relative; float: right; padding: 0 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  #msg { color: #ffb74d; margin-top: 8px; } .muted { color: var(--muted); font-size: 12px; }
+  #tip { position: absolute; pointer-events: none; background: #000c; padding: 4px 8px; border-radius: 4px;
+         font-size: 12px; display: none; }
+  @media (max-width: 760px) { #funnel { display: none; } #layers { width: auto; right: 12px; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="layers" class="panel">
+  <h1>Flyover geolocation</h1>
+  <div class="muted" id="day"></div>
+  <h2>Aircraft that day</h2>
+  <div id="classes"></div>
+  <label><input type="checkbox" id="trails"> show whole tracks (static)</label>
+  <h2>Results</h2>
+  <label><input type="checkbox" id="showMatched" checked><span class="sw" style="background:#00ffff"></span>aircraft the answers used</label>
+  <label><input type="checkbox" id="showCands" checked><span class="sw" style="background:#ff6d6d"></span>candidates<span class="n" id="nc"></span></label>
+  <label><input type="checkbox" id="showBest" checked><span class="sw" style="background:#ffffff"></span>best answer per tool<span class="n" id="nb"></span></label>
+  <label><input type="checkbox" id="showTruth"><span class="sw" style="background:#00ff00"></span>answer key (grading only)</label>
+  <div class="muted">Results reload every 5 s. Drag to pan, scroll to zoom, right-drag (or Ctrl+drag) to tilt and see altitude.</div>
+  <div id="msg"></div>
+</div>
+<div id="funnel" class="panel"><h1>Narrowing down</h1><div id="fbody" class="muted">loading…</div></div>
+<div id="time" class="panel">
+  <button id="play">Play</button>
+  <select id="speed"><option value="60">60×</option><option value="300" selected>300×</option>
+    <option value="1200">1200×</option><option value="3600">3600×</option></select>
+  <input type="range" id="slider" min="0" max="86400" step="1" value="72000">
+  <span id="clock"></span>
+  <select id="trail"><option value="300">5 min trail</option><option value="900" selected>15 min trail</option>
+    <option value="3600">1 h trail</option></select>
+</div>
+<div id="tip"></div>
+<script>
+const CLASS = { prop: ["Propeller", [255,43,214]], rotor: ["Helicopter", [255,153,0]],
+                unknown: ["Unknown type", [60,255,110]], jet: ["Jet", [170,170,170]] };
+const TOOL_COLORS = [[255,31,31],[0,162,255],[255,230,0],[255,0,255],[0,255,136],[255,255,255],[255,136,0],
+                     [136,0,255],[0,255,255],[170,68,0]];
+const $ = id => document.getElementById(id);
+const state = { t: 72000, playing: false, on: { prop: true, rotor: true, unknown: true, jet: false },
+                tracks: {}, info: {}, cands: [], best: [], truth: [], matched: null, day0: 0 };
+let deckgl;
+
+function fmtClock(t) { const d = new Date((state.day0 + t) * 1000); return d.toISOString().slice(0, 19).replace("T", " ") + " UTC"; }
+
+async function bin(url, Type) { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); return new Type(await r.arrayBuffer()); }
+async function json(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+
+async function loadTracks(meta) {
+  for (const cls of Object.keys(meta.classes)) {
+    const [pos, t, idx] = await Promise.all([bin(`web/${cls}.pos.bin`, Float32Array), bin(`web/${cls}.t.bin`, Float32Array),
+                                             bin(`web/${cls}.idx.bin`, Uint32Array)]);
+    state.tracks[cls] = { length: idx.length - 1, startIndices: idx, attributes: {
+      getPath: { value: pos, size: 3 }, getTimestamps: { value: t, size: 1 } } };
+    state.info[cls] = meta.classes[cls].info;
+  }
+}
+
+async function loadResults() {
+  const get = async f => { try { return (await json(f)).features; } catch { return []; } };
+  [state.cands, state.best, state.truth] = await Promise.all([get("candidates.geojson"), get("best.geojson"), get("truth.geojson")]);
+  const tools = [...new Set(state.best.concat(state.cands).map(f => f.properties.tool))].sort();
+  state.toolColor = Object.fromEntries(tools.map((t, i) => [t, TOOL_COLORS[i % TOOL_COLORS.length]]));
+  $("nc").textContent = state.cands.length; $("nb").textContent = state.best.length;
+}
+
+function layers() {
+  const L = [new deck.TileLayer({ id: "imagery", data: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    minZoom: 0, maxZoom: 19, tileSize: 256,
+    renderSubLayers: p => new deck.BitmapLayer(p, { data: null, image: p.data,
+      bounds: [p.tile.bbox.west, p.tile.bbox.south, p.tile.bbox.east, p.tile.bbox.north] }) })];
+  const trail = +$("trail").value;
+  for (const cls of ["jet", "unknown", "rotor", "prop"]) {
+    const d = state.tracks[cls]; if (!d || !state.on[cls]) continue;
+    const color = CLASS[cls][1];
+    if ($("trails").checked)
+      L.push(new deck.PathLayer({ id: "path-" + cls, data: d, _pathType: "open", getColor: [...color, 70],
+        widthUnits: "pixels", getWidth: 1, pickable: true }));
+    L.push(new deck.TripsLayer({ id: "trips-" + cls, data: d, _pathType: "open", getColor: color,
+      widthUnits: "pixels", getWidth: 2, widthMinPixels: 2, capRounded: true, jointRounded: true,
+      fadeTrail: true, trailLength: trail, currentTime: state.t, pickable: true }));
+  }
+  if ($("showMatched").checked && state.tracks.matched)
+    L.push(new deck.PathLayer({ id: "matched", data: state.tracks.matched, _pathType: "open", getColor: [0,255,255],
+      widthUnits: "pixels", getWidth: 3, pickable: true }));
+  const col = f => state.toolColor[f.properties.tool] || [255,255,255];
+  if ($("showCands").checked)
+    L.push(new deck.ScatterplotLayer({ id: "cands", data: state.cands, getPosition: f => f.geometry.coordinates,
+      getFillColor: f => [...col(f), 200], getLineColor: [0,0,0], stroked: true, lineWidthMinPixels: 1,
+      radiusUnits: "pixels", getRadius: 4, pickable: true }));
+  if ($("showBest").checked) {
+    L.push(new deck.ScatterplotLayer({ id: "best", data: state.best, getPosition: f => f.geometry.coordinates,
+      getFillColor: col, getLineColor: [0,0,0], stroked: true, lineWidthMinPixels: 2, radiusUnits: "pixels",
+      getRadius: 9, pickable: true }));
+    L.push(new deck.TextLayer({ id: "best-label", data: state.best, getPosition: f => f.geometry.coordinates,
+      getText: f => f.properties.tool + ($("showTruth").checked && f.properties.error_m != null ? ` (${f.properties.error_m} m)` : ""),
+      getSize: 13, getColor: [255,255,255], getPixelOffset: [12, 0], getTextAnchor: "start",
+      outlineWidth: 3, outlineColor: [0,0,0], fontSettings: { sdf: true }, characterSet: "auto" }));
+  }
+  if ($("showTruth").checked)
+    L.push(new deck.ScatterplotLayer({ id: "truth", data: state.truth, getPosition: f => f.geometry.coordinates,
+      getFillColor: [0,255,0], getLineColor: [0,0,0], stroked: true, lineWidthMinPixels: 2, radiusUnits: "pixels",
+      getRadius: 10, pickable: true }));
+  return L;
+}
+
+function render() { deckgl.setProps({ layers: layers() }); $("clock").textContent = fmtClock(state.t); }
+
+function tooltip({ layer, index, object }) {
+  if (!layer) return null;
+  const id = layer.id;
+  if (id.startsWith("trips-") || id.startsWith("path-") || id === "matched") {
+    const cls = id === "matched" ? "matched" : id.split("-")[1];
+    const i = state.info[cls] && state.info[cls][index]; if (!i) return null;
+    return `${i[1] || i[0]} ${i[2] || ""}  (${id === "matched" ? "used by an answer" : CLASS[cls][0]})`;
+  }
+  if (object && object.properties) { const p = object.properties;
+    return [p.tool, p.rank ? "#" + p.rank : "best", p.label, p.score != null ? "score " + (+p.score).toFixed(3) : "",
+            p.verdict || "", p.name || ""].filter(Boolean).join("  ·  "); }
+  return null;
+}
+
+function funnel(f) {
+  if (!f) { $("fbody").textContent = "No funnel file for this clip."; return; }
+  const max = Math.log10(f.common[0].n);
+  const bar = (label, n) => `<div class="bar"><i style="width:${Math.max(2, 100 * Math.log10(Math.max(n, 1)) / max)}%"></i>` +
+                            `<b>${n.toLocaleString()}</b><span>${label}</span></div>`;
+  let h = f.common.map(s => bar(s.label, s.n)).join("");
+  for (const [tool, t] of Object.entries(f.tools))
+    h += `<div class="tool">${tool} <span class="res">→ ${t.result}</span></div>` + t.steps.map(s => bar(s.label, s.n)).join("");
+  $("fbody").innerHTML = h + `<div class="muted" style="margin-top:8px">Bar length is on a log scale. Counts from the evaluation reports.</div>`;
+  $("fbody").classList.remove("muted");
+}
+
+async function main() {
+  deckgl = new deck.DeckGL({ container: "map", controller: true, getTooltip: tooltip,
+    initialViewState: { longitude: -96, latitude: 38.5, zoom: 3.6, pitch: 0, bearing: 0 } });
+  let meta;
+  try { meta = await json("web/meta.json"); }
+  catch (e) { $("msg").textContent = "No web/meta.json here: run viz/export_layers.py with --web and serve that folder."; return; }
+  state.day0 = meta.day0; $("day").textContent = "Day: " + meta.day0_iso.slice(0, 10);
+  $("classes").innerHTML = Object.keys(CLASS).filter(c => meta.classes[c]).map(c =>
+    `<label><input type="checkbox" data-cls="${c}" ${state.on[c] ? "checked" : ""}><span class="sw" style="background:rgb(${CLASS[c][1]})"></span>` +
+    `${CLASS[c][0]}<span class="n">${meta.classes[c].paths.toLocaleString()}</span></label>`).join("");
+  document.querySelectorAll("[data-cls]").forEach(el => el.onchange = () => { state.on[el.dataset.cls] = el.checked; render(); });
+  ["trails", "showMatched", "showCands", "showBest", "showTruth", "trail"].forEach(id => $(id).onchange = render);
+  $("slider").oninput = () => { state.t = +$("slider").value; render(); };
+  $("play").onclick = () => { state.playing = !state.playing; $("play").textContent = state.playing ? "Pause" : "Play"; };
+  try { funnel(await json("web/funnel.json")); } catch { funnel(null); }
+  $("msg").textContent = "Loading flight tracks…";
+  await Promise.all([loadTracks(meta), loadResults()]);
+  $("msg").textContent = "";
+  if (state.best.length) {     // fly to the answers
+    const xs = state.best.map(f => f.geometry.coordinates[0]), ys = state.best.map(f => f.geometry.coordinates[1]);
+    deckgl.setProps({ initialViewState: { longitude: xs.reduce((a, b) => a + b) / xs.length,
+      latitude: ys.reduce((a, b) => a + b) / ys.length, zoom: 8.5, pitch: 45, bearing: 0, transitionDuration: 2500,
+      transitionInterpolator: new deck.FlyToInterpolator() } });
+  }
+  render();
+  let last = performance.now();
+  const tick = now => { if (state.playing) { state.t = (state.t + (now - last) / 1000 * +$("speed").value) % 86400;
+      $("slider").value = state.t; render(); } last = now; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  setInterval(async () => { await loadResults(); render(); }, 5000);
+}
+main();
+</script>
+</body>
+</html>

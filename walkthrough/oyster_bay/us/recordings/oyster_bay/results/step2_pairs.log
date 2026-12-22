@@ -1,0 +1,7 @@
+E1: heard closest at 2155.5 s, speed 106-173 m/s, k 2.04-4.15, slant 2720-14699 m
+E2: heard closest at 3074.1 s, speed 79-130 m/s, k 2.43-4.93, slant 1285-6942 m
+gap 918.6 s (+-12)
+126249 propeller/unknown flight pieces over the US, 31058008 samples at 4 s (35 s)
+fast enough: 3114293 samples (10485 pieces) for E1, 4993387 (23235) for E2
+32243521 nearby sample pairs checked, 3190 flight pairs survive (35 s)
+wrote $WALK_DATA/us/pairs.npz

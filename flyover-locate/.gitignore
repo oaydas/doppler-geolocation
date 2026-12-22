@@ -1,0 +1,12 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+
+# data and outputs (the cache lives in %LOCALAPPDATA%\flyover-locate; keep stray copies out too)
+*.wav
+*.npz
+*.json.gz
+*.tar
+*.png
+*.log

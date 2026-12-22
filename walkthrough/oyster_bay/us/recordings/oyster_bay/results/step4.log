@@ -1,0 +1,36 @@
+1204 pairs to score against oyster_bay.spec.npz
+1161 aircraft, 5188 afg track pieces, 2492662 samples at 1 s (43 s)
+1117 of 1204 pairs have afg tracks around both passes
+coarse pass: 90477 spots in 41 s
+[afg] scoring: time shift widened to +-5 s to cover event 1's CPA-time tolerance (4.0 s)
+[afg] scoring: time shift widened to +-5 s to cover event 1's CPA-time tolerance (4.0 s)
+[afg] scoring: time shift widened to +-5 s to cover event 1's CPA-time tolerance (4.0 s)
+[afg] scoring: time shift widened to +-5 s to cover event 1's CPA-time tolerance (4.0 s)
+[afg] scoring: 810 unique candidates (coarse pass)
+[afg] scoring: 810 unique candidates (coarse pass)
+[afg] scoring: 810 unique candidates (coarse pass)
+[afg] scoring: 810 unique candidates (coarse pass)
+[afg] scoring: fine pass on 40 nodes from 10 flight pairs
+[afg] scoring: fine pass on 40 nodes from 10 flight pairs
+[afg] scoring: fine pass on 40 nodes from 10 flight pairs
+[afg] scoring: fine pass on 40 nodes from 10 flight pairs
+fine pass: 87 hypotheses from 40 pairs in 98 s
+
+46 of 87 hypotheses reproduce the traced curves; best 10:
+   1. score  18.97  40.8756, -73.5245  a1dfeb/PC12/N22NY#4750 + ace391/B350/N93CQ#4140  start 20:17:30 UTC  pitch x[1.0066666666666666, 0.9533333333333334]
+   2. score  18.76  27.1619, -82.3106  ab0e08/P180/N811KV#4141 + ad7f4a/SR22/N969TM#1774  start 12:47:07 UTC  pitch x[0.9933333333333333, 1.0333333333333334]
+   3. score  18.33  41.1537, -72.3724  a6a0f6/PC12/N526TW#2363 + a943b9/C310/N69622#2429  start 15:14:48 UTC  pitch x[1.0066666666666666, 1.0266666666666666]
+   4. score  18.28  29.8040, -96.4673  ad24eb/PC12/N946RB#4754 + aa8aa8/SR22/N779C#1105  start 14:00:07 UTC  pitch x[1.0066666666666666, 1.0333333333333334]
+   5. score  18.25  40.7811, -105.2536  ada558/BE20/N979CT#1716 + ad84d2/PC12/N970NA#3429  start 22:09:32 UTC  pitch x[1.0133333333333334, 1.0]
+   6. score  18.07  45.7711, -91.8123  a19344/BE20/N200NW#2894 + aaaf84/SR22/N788PA#1792  start 23:48:57 UTC  pitch x[1.0, 0.98]
+   7. score  17.85  32.3637, -97.2318  a3f816/B350/N355HG#4814 + ac6ecd/BE30/N90WF#395  start 10:56:30 UTC  pitch x[0.9933333333333333, 0.9933333333333333]
+   8. score  17.83  38.6904, -76.2675  a38c2d/PC12/N328BM#5020 + a091f9/?/-#3880  start 13:23:58 UTC  pitch x[1.0133333333333334, 1.0]
+   9. score  17.72  34.9093, -90.2407  a91de9/MU2/N687HB#1226 + a2072f/S22T/N23LP#317  start 13:55:01 UTC  pitch x[1.0, 0.9266666666666666]
+  10. score  17.69  36.3666, -97.9317  ae2fd2/E2/166502#3427 + a348ce/C310/N310WJ#3894  start 17:54:44 UTC  pitch x[0.9933333333333333, 0.94]
+margin over the next distinct pair: 1 %
+
+answer key (grading only):
+  true pair N22NY (PC-12) + N93CQ (King Air 350): coarse rank 4 of 1204
+  #1: 0.11 km from the answer, clock +0.4 s, pair a1dfeb+ace391
+  #2: 1691.81 km from the answer, clock -27022.8 s, pair ab0e08+ad7f4a
+  #3: 101.91 km from the answer, clock -18161.9 s, pair a6a0f6+a943b9

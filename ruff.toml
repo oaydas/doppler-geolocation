@@ -1,0 +1,53 @@
+# Lint settings for every Python file in the repository: ruff check .
+#
+# The rules aim at code that is correct and easy to follow: real mistakes (pyflakes, bugbear), clear and
+# current Python (pyupgrade, simplify, comprehensions), and tidy imports. Rules that only argue about taste
+# in dense numerical code are left out on purpose, and each one switched off below says why.
+
+line-length = 120
+target-version = "py310"
+extend-exclude = ["work", "dist", "docs/history/handoff/harness"]   # handoff/harness: scratch
+# scripts kept as a record of how each stage was checked (hard-coded scratch paths), not code that runs here
+
+[lint]
+select = [
+    "F",     # pyflakes: unused imports and variables, undefined names
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "I",     # import order
+    "B",     # bugbear: likely bugs and traps
+    "UP",    # pyupgrade: current Python syntax
+    "SIM",   # simpler forms of the same logic
+    "C4",    # clearer comprehensions
+    "PIE",   # unnecessary code
+    "NPY",   # NumPy: deprecated names and functions
+    "RUF",   # ruff's own checks
+]
+ignore = [
+    "E731",    # a one-line lambda as a named helper reads fine in plotting and report code
+    "B905",    # zip(strict=...) would change behaviour where lengths differ; zips here pair arrays built together
+    "C408",    # dict(lat=..., s=...) reads better than a literal for keyword-style option sets
+    "SIM108",  # a ternary is not always clearer than an if/else block
+    "RUF001",  # ±, ×, – and other symbols in strings are intended
+    "RUF002",  # ... and in docstrings
+    "RUF003",  # ... and in comments
+    "RUF005",  # [a] + rest is as clear as [a, *rest]
+    "NPY002",  # moving to np.random.Generator would change every seeded result (self-tests, null draws)
+    "RUF046",  # int(round(x)) stays: round() of a NumPy scalar is not a Python int on every NumPy version
+]
+
+[lint.per-file-ignores]
+# Scripts that put the packages on sys.path, or pick a matplotlib backend, before importing them.
+"walkthrough/**/*.py" = ["E402"]
+"audio-flyover-geolocation/tests/*.py" = ["E402"]
+
+[lint.isort]
+known-first-party = ["afg", "afg_cli", "flyloc"]
+# The walkthrough's own helper modules that need no setup: the local-folder section, last.
+known-local-folder = ["diagnostics", "fastpairs", "kt_fits", "limit", "modes", "outcome", "settings"]
+# The walkthrough's common.py puts afg and flyloc on sys.path, so it (and modules built on it) must be imported
+# before them: a section of its own, ahead of first-party.
+section-order = ["future", "standard-library", "third-party", "walkthrough-setup", "first-party", "local-folder"]
+
+[lint.isort.sections]
+walkthrough-setup = ["by_hand", "common", "pass_test", "quiet_heard", "scorer", "trace_report"]

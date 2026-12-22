@@ -1,0 +1,20 @@
+{
+  "_comment": "Outside projects evaluated in evaluations/. Not vendored: scripts/clone_third_party.py clones each at the listed commit into $FLYOVER_DATA/repos/<name>. Read each licence before using its code.",
+  "dopplertrack": {"url": "https://github.com/mjshiggins/dopplertrack", "commit": "2d899bb", "licence": "MIT",
+                   "report": "evaluations/dopplertrack.md"},
+  "dopplerprint": {"url": "https://github.com/Hexay/dopplerprint", "commit": "c271b82", "licence": "MIT",
+                   "report": "evaluations/SUMMARY.md", "note": "Rust; CUDA optional; our run was not finished, so it has no report of its own"},
+  "dopplergeist": {"url": "https://github.com/1337isnot1337/DOPPLERGEIST", "commit": "a033f83",
+                   "licence": "source-available (read its LICENSE)", "report": "evaluations/dopplergeist.md"},
+  "aircraftwitness": {"url": "https://github.com/nyu-kr/aircraftwitness", "commit": "9dacbaa",
+                      "licence": "see repo", "report": "evaluations/SUMMARY.md",
+                      "note": "benchmark + dataset + reference locator; our run was not finished, so it has no report of its own"},
+  "hermes-doppler": {"url": "https://github.com/mojomast/hermes-aircraft-doppler-geolocation", "commit": "14b4b0c",
+                     "licence": "MIT", "report": "evaluations/hermes-doppler.md"},
+  "echolocate": {"url": "https://github.com/codyps/echolocate", "commit": "6f73d98", "licence": "MIT",
+                 "report": "evaluations/echolocate.md", "note": "Rust / Wasm"},
+  "flyover-scrub": {"url": "https://github.com/lizTheDeveloper/flyover-scrub", "commit": "ebeda9f", "licence": "MIT",
+                    "report": "evaluations/flyover-scrub.md", "note": "countermeasure + attack scorer"},
+  "gods-eye-view": {"url": "https://github.com/bilawalsidhu/gods-eye-view", "commit": "6e9aad0", "licence": "MIT",
+                    "report": "regression/camera_sources.md", "note": "public camera index only"}
+}

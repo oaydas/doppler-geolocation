@@ -1,0 +1,10 @@
+# Python 3.11+ (tested on 3.13). Install into a virtual environment: python scripts/bootstrap.py
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+# Compiled scorer for the walkthrough's step 4 (without it step 4 uses afg's own scorer on one core, about 20x slower)
+numba>=0.59
+# Downloads the test clips from their public source (scripts/fetch_data.py clip ...)
+yt-dlp>=2025.1.1
+# Optional: real terrain (DEM GeoTIFF) for audio-flyover-geolocation. Without it a constant ground height is used.
+# rasterio>=1.3

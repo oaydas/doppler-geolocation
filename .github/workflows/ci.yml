@@ -1,0 +1,84 @@
+# Repository CI: lint, the audio-flyover-geolocation (afg) checks, flyloc, the walkthrough's unit tests and the
+# blind-run guard. No Git LFS: the audio is never fetched, and nothing here needs an ADS-B day. (afg's selftest
+# tries to download the aircraft type table and falls back to a built-in one.) Deviation from PLAN_v3.2.md: the
+# plan lists "flyloc selftest", which needs a cached ADS-B day and terrain tiles; CI only checks that flyloc's CLI
+# imports and parses. (audio-flyover-geolocation/.github/workflows/ci.yml is the standalone afg repository's own
+# CI; it does not run from here, so its checks are repeated below.)
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "ruff==0.17.6"
+      - name: ruff check (report-only until main passes it)
+        continue-on-error: true
+        run: ruff check .
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: aria2 (every download goes through aria2c)
+        run: sudo apt-get install -y aria2
+      - run: pip install -r requirements.txt pytest
+      - name: afg, both editions valid and in sync
+        working-directory: audio-flyover-geolocation
+        run: python tools/build.py check
+      - name: afg unit tests
+        working-directory: audio-flyover-geolocation
+        run: python -m unittest discover -s tests -v
+      - name: afg blind end-to-end selftest (one seed; afg's own CI runs six)
+        working-directory: audio-flyover-geolocation
+        run: python skills/en/audio-flyover-geolocation/scripts/afg_cli.py selftest --seed 7 --keep out
+      # flyloc's selftest (python -m flyloc selftest DATE --box ...) plants a pair among a cached ADS-B day's real
+      # flights and needs terrain tiles, so it cannot run here; this only checks that flyloc imports and parses.
+      - name: flyloc imports and its CLI parses
+        working-directory: flyover-locate
+        run: python -m flyloc --help && python -m flyloc selftest --help
+      - name: walkthrough unit tests (synthetic data, no network)
+        run: python -m pytest walkthrough/oyster_bay/us/tests -q
+      - name: test-suite batch runner (run_blind.py; stand-in runs, no audio; not in the public copy)
+        if: hashFiles('test-suite/tools/test_run_blind.py') != ''
+        run: python -m pytest test-suite/tools -q
+      # PLAN_v3.2.md PR-1: an end-to-end run on afg simulate output, report-only. The walkthrough's picker picks
+      # afg's synthetic recording blind; the step prints its recall and precision against the simulated passes and
+      # never fails the build. (afg's own selftest above is one of the afg tests, and gates, as in afg's own CI.)
+      - name: walkthrough picker on afg simulate output (report-only)
+        continue-on-error: true
+        run: python walkthrough/oyster_bay/us/dev/sim_e2e.py --seed 7
+
+  blind-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      # The guard runs on a shallow clone: history beyond the one commit is not checked (it warns so), but the
+      # working-tree paths, the answer-file contents and the ANSWER_KEY_FILE / DEV_TRUTH variables are.
+      - name: blind_check.sh --allow-known-history (not in the public copy)
+        if: hashFiles('test-suite/tools/blind_check.sh') != ''
+        run: test-suite/tools/blind_check.sh --allow-known-history

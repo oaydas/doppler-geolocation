@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Big data never goes in the repo: it lives in $FLYOVER_DATA (default ~/flyover-data)
+viz_out/
+*.gpkg
+*.tar.a?
+*.npz
+*.wav
+
+# Local tool settings (machine-specific paths)
+.claude/
+
+# Walkthrough run outputs
+work/
+# Local scratch recordings (a re-pick or a copy for a dev run); dev/regress.py keeps its copies outside the tree
+walkthrough/oyster_bay/us/recordings/_*/
+
+# Test-suite answers and gradings stay outside the repo (REPO_MAP.md, "How the answers are kept")
+test-suite/answers/
+GRADED.md
+*.tar
+
+# One machine's settings for test-suite/tools/run_blind.py
+test-suite/blind.local.toml
+test-suite/blind.local.json
+
+# External curator bundles must not be copied into the public test suite
+test-suite/private/
+test-suite/**/answer-reference.json
+test-suite/**/answer_key.json
