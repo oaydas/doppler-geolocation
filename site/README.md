@@ -7,6 +7,9 @@ through any web server, because it loads its data files:
 python -m http.server --directory site
 ```
 
+[`pages.yml`](../.github/workflows/pages.yml) puts it on GitHub Pages, <https://oaydas.github.io/doppler-geolocation/>,
+when a change to it reaches `main` of the public repository.
+
 Its pictures come from one real run on the Oyster Bay recording, made by two scripts:
 
 | Script | Makes | Needs |
